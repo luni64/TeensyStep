@@ -18,6 +18,7 @@ STEP and DIR on pins 2/3 and 4/5; 100 steps per mm.
 **What you see:** with the values of the sketch and a feed rate of 80 mm/s, the corners of the rectangle
 are passed at 5 mm/s and the circle is run at 55 mm/s and more.
 
-The example CoreXY runs the same planner on a CoreXY machine.
+For a CoreXY machine, give the planner `planner::Kinematics::coreXY()` in place of `plain()`; the path
+stays in x and y.
 
 **Manual:** [Writing a motion planner](https://luni64.github.io/TeensyStep/advanced/motion-planner/)

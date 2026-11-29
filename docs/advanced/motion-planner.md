@@ -13,10 +13,9 @@ calculates: [`GroupPath`](group-paths.md) takes the moves of a path ahead and jo
     gives every move its speeds.
 
 This chapter shows how a planner is built on the library, in two steps. The example
-`advanced/MiniPlanner` is a complete planner in one sketch: three short functions. The examples
-`advanced/PathPlanner` and `advanced/CoreXY` share a larger planner, a header of about 300 lines, that
-takes the limits of each motor and any machine. All of it is example code, made to be read, copied and
-changed.
+`advanced/MiniPlanner` is a complete planner in one sketch: three short functions. The example
+`advanced/PathPlanner` has a larger planner, a header of about 300 lines, that takes the limits of each
+motor and any machine. All of it is example code, made to be read, copied and changed.
 
 ## A planner in one sketch
 
@@ -123,8 +122,7 @@ uses what the motors can do in each direction.
 
 ## A planner with limits for each motor
 
-The examples `advanced/PathPlanner` and `advanced/CoreXY` use the planner of `Planner.h`, a header in the
-folder of each sketch.
+The example `advanced/PathPlanner` uses the planner of `Planner.h`, a header in the folder of the sketch.
 
 ```cpp
 --8<-- "advanced/PathPlanner/PathPlanner.ino"
@@ -293,17 +291,18 @@ a path that is held is given up.
 
 On a CoreXY machine two motors move the head together through one belt: motor A makes the sum of the
 ways in x and y, motor B their difference. A move along x turns both motors in the same direction, a
-move along y in opposite directions, and on a diagonal only one of them turns. For the planner this is another kinematics and nothing else; the points of the path stay
-in x and y:
+move along y in opposite directions, and on a diagonal only one of them turns. For the planner this is
+another kinematics and nothing else. In the sketch of the example one line changes, and the points of
+the path stay in x and y:
 
 ```cpp
---8<-- "advanced/CoreXY/CoreXY.ino"
+// 80 steps of a motor move the head by 1 mm along x or y
+const planner::Kinematics table = planner::Kinematics::coreXY(80, 80);
 ```
 
 The limits follow from the kinematics by themselves. Along x and y both motors share the work, so the
-head accelerates at 625 mm/s² with the values of the sketch (1); on a diagonal one motor does it alone,
-at 442 mm/s². The sketch also shows override and hold from the serial monitor: `-` and `+` change the
-speed of the path by 10 % of the planned speeds, `h` holds the path, and `g` lets it go on.
+head accelerates at 625 mm/s² with the motors of the example (1); on a diagonal one motor does it alone,
+at 442 mm/s².
 { .annotate }
 
 1.  **Where the numbers come from**

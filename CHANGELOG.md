@@ -14,6 +14,12 @@ All notable changes to TeensyStep are documented in this file. The format follow
   (a CoreXY table on the driver board mmStep, with the enable signals of the drivers behind a port
   expander) is in files of its own. The chapter "Writing a motion planner" of the manual starts with it.
 
+**Changed**
+
+- The example `advanced/CoreXY` is replaced by `advanced/MiniPlanner`, which runs a CoreXY table. The
+  larger planner stays in `advanced/PathPlanner`; for a CoreXY machine it takes
+  `planner::Kinematics::coreXY()`, as the manual shows.
+
 ## v3.0.0 - 2026-11-28
 
 Version 3.0.0: the rewrite of the library that 3.0.0-beta.1 introduced, with the changes below. Sketches

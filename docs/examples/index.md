@@ -92,7 +92,6 @@ the time, both speeds and the pitch they make, for a diagram.
 | `advanced/GroupWaypoints` | a group that passes waypoints without stopping, with `advanced::GroupPath`; see [Paths of a group](../advanced/group-paths.md) |
 | `advanced/MiniPlanner` | a motion planner in one sketch: an x-y table draws curved figures without stopping at their points; the hardware is in files of its own. See [Writing a motion planner](../advanced/motion-planner.md) |
 | `advanced/PathPlanner` | a larger motion planner with limits for each motor: an x-y table runs a path of points in mm and passes each point as fast as the motors allow; see [Writing a motion planner](../advanced/motion-planner.md) |
-| `advanced/CoreXY` | the same planner on a CoreXY machine, with speed override and hold from the serial monitor |
 
 ## Sketches of version 2
 
