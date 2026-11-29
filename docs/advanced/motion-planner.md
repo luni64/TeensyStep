@@ -53,8 +53,8 @@ times `turn` (1). Two limits follow from it:
   `cornerJump`. With 8 mm/s, a right angle is passed at 8 / 1.41 = 5.7 mm/s.
 - **A bend of many points.** Every point of a bend changes the velocity a little, and all of them
   together are an acceleration sideways. The sketch keeps it within `acceleration`. For a circle this
-  gives the known relation speed² = acceleration × radius: a circle of 25 mm radius is run at 94 mm/s
-  with 350 mm/s², however many points it has.
+  gives the known relation speed² = acceleration × radius: a circle of 25 mm radius is run at 296 mm/s
+  with 3,500 mm/s².
 
 The lower of the two limits is the speed at the point, and never more than `maxSpeed`.
 

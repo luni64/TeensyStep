@@ -8,9 +8,9 @@
 #include "TeensyStepAdvanced.h"
 
 // What the table can do, in mm
-const float maxSpeed     = 120; // mm/s along the path
-const float acceleration = 350; // mm/s^2 along the path, and as much sideways in a bend
-const float cornerJump   = 8;   // mm/s: how much the velocity may change at a point without a ramp
+const float maxSpeed     = 600;  // mm/s along the path
+const float acceleration = 3500; // mm/s^2 along the path, and as much sideways in a bend
+const float cornerJump   = 8;    // mm/s: how much the velocity may change at a point without a ramp
 
 // The figures stay within this distance from the centre, where the table stands at the start
 const float sizeX = 25, sizeY = 55; // mm

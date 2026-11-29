@@ -25,7 +25,7 @@ pins 9/26 and 45/6, enable and step mode on its MCP23017), 133.3 steps per mm. T
 each side of the start position in x and 55 mm in y.
 
 **What you see:** the sketch waits for a character from the serial monitor, then draws the six figures,
-each from the centre and back to it, in about 30 seconds. Bends are run at up to 120 mm/s, slower where
-they are tight; the star stops nearly at its corners.
+each from the centre and back to it, in about 20 seconds. The table reaches nearly 600 mm/s on the lines of the star,
+which stops nearly at its corners; bends are run at up to about 300 mm/s, slower where they are tight.
 
 **Manual:** [Writing a motion planner](https://luni64.github.io/TeensyStep/advanced/motion-planner/)
