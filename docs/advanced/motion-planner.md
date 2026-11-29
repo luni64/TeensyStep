@@ -20,7 +20,8 @@ motor and any machine. All of it is example code, made to be read, copied and ch
 ## A planner in one sketch
 
 The example `advanced/MiniPlanner` draws six figures on an x-y table: an ellipse, a figure eight, a
-Lissajous figure, a rose, a spiral and a star. The table does not stop at the points of a figure.
+Lissajous figure, a rose, a spirograph figure and a star. The table does not stop at the points of a
+figure.
 
 ```cpp
 --8<-- "advanced/MiniPlanner/MiniPlanner.ino"
@@ -32,9 +33,10 @@ to the library. It contains no pins and no steps; the hardware is in two files o
 
 ### The points
 
-`makePoints()` fills the list `points` with the figure: the position of the table at the start, about
-240 points of a formula, and the start position again. All positions are in mm. A curve is a row of
-short straight pieces, since a group of the library moves on straight lines.
+`makePoints()` fills the list `points` with the figure: the position of the table at the start, the
+points of a formula (720 for each turn of its angle; some figures take three turns), and the start
+position again. All positions are in mm. A curve is a row of short straight pieces, since a group of the
+library moves on straight lines.
 
 ### The speed at each point
 
@@ -50,7 +52,7 @@ times `turn` (1). Two limits follow from it:
     and 2 where the path reverses.
 
 - **A single corner.** The motors take a change of velocity without a ramp only up to a certain size,
-  `cornerJump`. With 8 mm/s, a right angle is passed at 8 / 1.41 = 5.7 mm/s.
+  `cornerJump`. With 100 mm/s, a right angle is passed at 100 / 1.41 = 71 mm/s.
 - **A bend of many points.** Every point of a bend changes the velocity a little, and all of them
   together are an acceleration sideways. The sketch keeps it within `acceleration`. For a circle this
   gives the known relation speed² = acceleration × radius: a circle of 25 mm radius is run at 296 mm/s
@@ -80,6 +82,10 @@ for the point. The ramps within a move are made by the library.
 
 One move runs in the library and one waits, and `room()` tells whether the next one can be given.
 `loop()` calls `giveMoves()` all the time, so the next move is there before the one that runs arrives.
+
+A path that is planned can be run slower at every point, so the planner has nothing to calculate for
+it: a figure of several turns starts with `overrideSpeed(0.2f)`, at a fifth of its speeds, and goes on
+at the planned speeds after its first turn, without a stop. See [Override and hold](#override-and-hold).
 
 ### The machine
 
