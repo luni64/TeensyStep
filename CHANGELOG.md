@@ -5,7 +5,7 @@ All notable changes to TeensyStep are documented in this file. The format follow
 [GitHub releases](https://github.com/luni64/TeensyStep/releases). The documentation is at
 [luni64.github.io/TeensyStep](https://luni64.github.io/TeensyStep/).
 
-## Unreleased
+## v3.0.1 - 2026-11-29
 
 **Added**
 

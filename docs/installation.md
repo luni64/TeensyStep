@@ -23,7 +23,7 @@ Arduino IDE or with PlatformIO.
     Clone the repository into the libraries folder of the sketchbook and check out the version:
 
     ```
-    git clone -b v3.0.0 https://github.com/luni64/TeensyStep
+    git clone -b v3.0.1 https://github.com/luni64/TeensyStep
     ```
 
 ## Upgrading from version 2
