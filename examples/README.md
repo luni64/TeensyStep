@@ -34,7 +34,8 @@ calculate the motion themselves:
 | Sketch | Concept |
 |---|---|
 | `GroupWaypoints` | A group passes waypoints without stopping (`advanced::GroupPath`): moves given ahead, with their speeds in mm/s |
-| `PathPlanner` | A small motion planner (`Planner.h`, a part of the example): an x-y table runs a path of points in mm and passes each point as fast as the motors allow |
+| `MiniPlanner` | A motion planner in one sketch: an x-y table draws curved figures without stopping at their points; the hardware (a CoreXY table on the board mmStep, enable signals behind a port expander) is in files of its own |
+| `PathPlanner` | A larger motion planner (`Planner.h`, a part of the example): an x-y table runs a path of points in mm and passes each point as fast as the motors allow |
 | `CoreXY` | The same planner on a CoreXY machine (motor A = x + y, motor B = x - y), with speed override and hold from the serial monitor |
 
 ## Sketches of version 2

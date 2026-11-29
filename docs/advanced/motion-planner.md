@@ -12,11 +12,119 @@ calculates: [`GroupPath`](group-paths.md) takes the moves of a path ahead and jo
     the motors. It looks ahead over the coming moves, decides how fast each point can be passed, and
     gives every move its speeds.
 
-This chapter shows how a planner is built on the library, with the examples `advanced/PathPlanner` and
-`advanced/CoreXY`. Their planner is a single header of about 300 lines, `Planner.h`, in the folder of
-each sketch. It is example code, made to be read, copied and changed.
+This chapter shows how a planner is built on the library, in two steps. The example
+`advanced/MiniPlanner` is a complete planner in one sketch: three short functions. The examples
+`advanced/PathPlanner` and `advanced/CoreXY` share a larger planner, a header of about 300 lines, that
+takes the limits of each motor and any machine. All of it is example code, made to be read, copied and
+changed.
 
-## The example
+## A planner in one sketch
+
+The example `advanced/MiniPlanner` draws six figures on an x-y table: an ellipse, a figure eight, a
+Lissajous figure, a rose, a spiral and a star. The table does not stop at the points of a figure.
+
+```cpp
+--8<-- "advanced/MiniPlanner/MiniPlanner.ino"
+```
+
+The sketch has three parts: the points of a figure, the planner, and the function that gives the moves
+to the library. It contains no pins and no steps; the hardware is in two files of its own, see
+[The machine](#the-machine).
+
+### The points
+
+`makePoints()` fills the list `points` with the figure: the position of the table at the start, about
+240 points of a formula, and the start position again. All positions are in mm. A curve is a row of
+short straight pieces, since a group of the library moves on straight lines.
+
+### The speed at each point
+
+The planner decides one thing: how fast the table passes each point. `speedAt()` looks at a point and
+its two neighbours. Where the direction changes, the velocity of the table changes at once, by the speed
+times `turn` (1). Two limits follow from it:
+{ .annotate }
+
+1.  **turn**
+
+    The size of the change of direction at a point: the distance between the directions before and
+    after it, each taken as a line of the length 1. It is 0 on a straight line, 1.41 at a right angle
+    and 2 where the path reverses.
+
+- **A single corner.** The motors take a change of velocity without a ramp only up to a certain size,
+  `cornerJump`. With 8 mm/s, a right angle is passed at 8 / 1.41 = 5.7 mm/s.
+- **A bend of many points.** Every point of a bend changes the velocity a little, and all of them
+  together are an acceleration sideways. The sketch keeps it within `acceleration`. For a circle this
+  gives the known relation speed² = acceleration × radius: a circle of 25 mm radius is run at 94 mm/s
+  with 350 mm/s², however many points it has.
+
+The lower of the two limits is the speed at the point, and never more than `maxSpeed`.
+
+### Looking ahead
+
+A speed that a point allows is of no use if the table cannot brake in time for the next tight bend or
+for the end of the figure. `plan()` therefore goes over the points twice, with `reachable()`, the speed
+that the acceleration gives over the way between two points:
+
+1. **Backward, from the end.** The figure ends at standstill. Each point may be at most as fast as the
+   table can brake from, down to the speed of the point after it.
+2. **Forward, from the start.** The figure starts at standstill. Each point may be at most as fast as
+   the table gets on the way from the point before it.
+
+After these two loops every point has a speed that the table can reach and can brake from.
+
+### Giving the moves
+
+`giveMoves()` hands the points to the [`GroupPath`](group-paths.md) of the two motors, one move for each
+point. A move gets the length of its way in mm; with it, the library takes all speeds of the move in
+mm/s and converts them for the motors. The speed at the target is the speed the planner has calculated
+for the point. The ramps within a move are made by the library.
+
+One move runs in the library and one waits, and `room()` tells whether the next one can be given.
+`loop()` calls `giveMoves()` all the time, so the next move is there before the one that runs arrives.
+
+### The machine
+
+Everything that depends on the hardware is in `Machine.h` and `Machine.cpp`. The example is written for
+a CoreXY table driven by a Teensy MicroMod on the driver board
+[mmStep](https://github.com/luni64/mmStep); for another machine these two files are changed, and the
+sketch stays as it is.
+
+- **The values of the table** in mm: its highest speed, its acceleration, `cornerJump`, and the room
+  the figures may use.
+- **`toSteps()`** calculates the positions of the motors for a point in mm. On the CoreXY table of the
+  example motor A makes the sum of x and y and motor B their difference. With one motor for each axis it
+  is one multiplication for each motor.
+- **The limits of the motors** follow from those of the table. On a CoreXY table a motor is fastest on
+  a diagonal, 1.41 times as fast as the table; `motorFactor` holds this number.
+- **The drivers.** Their enable inputs are not on pins of the processor but on a port expander.
+  `setEnable()` with a function lets the library switch them on before a move and off after it, see
+  [An enable signal that is not on a pin](../motor-settings.md#an-enable-signal-that-is-not-on-a-pin).
+
+??? example "Machine.h and Machine.cpp"
+
+    ```cpp
+    --8<-- "advanced/MiniPlanner/Machine.h"
+    ```
+
+    ```cpp
+    --8<-- "advanced/MiniPlanner/Machine.cpp"
+    ```
+
+!!! warning "Find the values of the table by trial"
+    The acceleration and the jump a machine follows depend on its motors, drivers and load. Start with
+    low values, and raise them only as far as the machine draws the figures without losing steps.
+
+### What this planner leaves out
+
+The planner of the sketch knows the table, not the motors: its limits are speeds and accelerations of
+the path, and one factor stands for the kinematics. That is enough for a machine whose motors are alike.
+The planner of the following sections takes the limits of each motor and the kinematics as data, and
+uses what the motors can do in each direction.
+
+## A planner with limits for each motor
+
+The examples `advanced/PathPlanner` and `advanced/CoreXY` use the planner of `Planner.h`, a header in the
+folder of each sketch.
 
 ```cpp
 --8<-- "advanced/PathPlanner/PathPlanner.ino"

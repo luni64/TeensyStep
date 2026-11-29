@@ -70,7 +70,7 @@ speed along the path. The sketch gives the next move while the one before it run
 --8<-- "advanced/GroupWaypoints/GroupWaypoints.ino"
 ```
 
-The sketch takes the speed at each waypoint from a table. The example `advanced/PathPlanner` calculates
+The sketch takes the speed at each waypoint from a table. The examples `advanced/MiniPlanner` and `advanced/PathPlanner` calculate
 these speeds from the limits of the motors, see [Writing a motion planner](motion-planner.md).
 
 `room()` tells how many moves `add()` takes now: 2 while the group stands still, 1 while a move runs and

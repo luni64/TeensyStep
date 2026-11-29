@@ -5,6 +5,15 @@ All notable changes to TeensyStep are documented in this file. The format follow
 [GitHub releases](https://github.com/luni64/TeensyStep/releases). The documentation is at
 [luni64.github.io/TeensyStep](https://luni64.github.io/TeensyStep/).
 
+## Unreleased
+
+**Added**
+
+- Example `advanced/MiniPlanner`: a motion planner in one sketch. An x-y table draws curved figures
+  without stopping at their points; the planner is three short functions. The hardware of the example
+  (a CoreXY table on the driver board mmStep, with the enable signals of the drivers behind a port
+  expander) is in files of its own. The chapter "Writing a motion planner" of the manual starts with it.
+
 ## v3.0.0 - 2026-11-28
 
 Version 3.0.0: the rewrite of the library that 3.0.0-beta.1 introduced, with the changes below. Sketches
