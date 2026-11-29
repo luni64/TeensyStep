@@ -3,8 +3,42 @@
 #include "Wire.h"
 using namespace TeensyStep;
 
-// STEP and DIR of the drivers 3 and 4 of the mmStep board are pins of the Teensy MicroMod
-static Stepper motorA(9, 26);
+//-------------------------------------------------------------------------
+// The driver board mmStep
+//
+// STEP and DIR of its four drivers are pins of the Teensy MicroMod. Enable and step mode of the drivers are
+// on a port expander (MCP23017, I2C address 0x20): port A, bits 0 to 3 for driver 3 (EN, M0, M1, M2) and
+// bits 4 to 7 for driver 4; port B in the same way for the drivers 1 and 2. EN is active low.
+
+static const uint8_t IODIRA = 0x00, IODIRB = 0x01, GPIOA = 0x12, GPIOB = 0x13; // registers of the expander
+
+static void writeExpander(uint8_t reg, uint8_t value)
+{
+    Wire.beginTransmission(0x20);
+    Wire.write(reg);
+    Wire.write(value);
+    Wire.endTransmission();
+}
+
+static void setupMMBoard()
+{
+    Wire.begin();
+    writeExpander(GPIOA, 0x11); // EN high: all four drivers are off
+    writeExpander(GPIOB, 0x11);
+    writeExpander(IODIRA, 0x00); // then all pins of the expander become outputs
+    writeExpander(IODIRB, 0x00);
+}
+
+// Switches the drivers 3 and 4 on or off, with 1/16 step (M2 high)
+static void enableDrivers(bool on)
+{
+    writeExpander(GPIOA, on ? 0x88 : 0x99);
+}
+
+//-------------------------------------------------------------------------
+// The machine: a CoreXY table on the drivers 3 and 4
+
+static Stepper motorA(9, 26); // STEP, DIR
 static Stepper motorB(45, 6);
 StepperGroup machine{motorA, motorB};
 
@@ -14,36 +48,18 @@ static const float stepsPerMm = 3200 / 24.0f; // 1/16 step; one turn of the pull
 // diagonally: 1.41 times the speed of the table. With one motor for each axis the factor is 1.
 static const float motorFactor = 1.41f;
 
-// Enable and step mode of the drivers are not on pins of the processor, but on a port expander
-// (MCP23017, I2C address 0x20). Its port A: bits 0 to 3 for driver 3 (EN, M0, M1, M2), bits 4 to 7 for
-// driver 4. EN is active low; M2 high alone is 1/16 step.
-static void writeExpander(uint8_t reg, uint8_t value)
-{
-    Wire.beginTransmission(0x20);
-    Wire.write(reg);
-    Wire.write(value);
-    Wire.endTransmission();
-}
-
-// The library calls this function before a move (on) and after it (off): see setEnable() below
-static void enableDrivers(bool on)
-{
-    writeExpander(0x12, on ? 0x88 : 0x99); // register GPIOA
-}
-
 void setupMachine()
 {
-    Wire.begin();
-    enableDrivers(false);      // drivers 3 and 4 off, before the pins of the expander become outputs
-    writeExpander(0x13, 0x11); // register GPIOB: drivers 1 and 2 off, they are not used
-    writeExpander(0x00, 0x00); // registers IODIRA and IODIRB: all pins are outputs
-    writeExpander(0x01, 0x00);
+    setupMMBoard();
+    enableDrivers(false);
 
-    // The limits of the motors follow from those of the table. They are 10 % above what the planner asks
-    // for, since the points are rounded to steps.
     for (Stepper* motor : {&motorA, &motorB})
     {
-        motor->setEnable(enableDrivers, 200, 2000); // on 200 ms before a move, off 2 s after it
+        // The library calls enableDrivers(): on 200 ms before a move, off 2 s after it
+        motor->setEnable(enableDrivers, 200, 2000);
+
+        // The limits of the motors follow from those of the table. They are 10 % above what the planner
+        // asks for, since the points are rounded to steps.
         motor->setMaxSpeed(1.1f * motorFactor * maxSpeed * stepsPerMm);
         motor->setAcceleration(1.1f * motorFactor * acceleration * stepsPerMm);
     }
