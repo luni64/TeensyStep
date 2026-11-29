@@ -30,4 +30,6 @@ spirograph figure take three turns: the first is run at a fifth of the speeds (`
 the table goes on at full speed without a stop. It reaches its 600 mm/s on the long bends and is slower where
 they are tight; the star takes its corners at about 50 mm/s.
 
+**Video:** [the example on its table](https://www.youtube.com/watch?v=BLSeupSbpsg), with the path, the speed and the code of the running figure
+
 **Manual:** [Writing a motion planner](https://luni64.github.io/TeensyStep/advanced/motion-planner/)

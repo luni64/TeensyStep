@@ -21,7 +21,13 @@ motor and any machine. All of it is example code, made to be read, copied and ch
 
 The example `advanced/MiniPlanner` draws six figures on an x-y table: an ellipse, a figure eight, a
 Lissajous figure, a rose, a spirograph figure and a star. The table does not stop at the points of a
-figure.
+figure. The video shows the sketch on a CoreXY table at up to 600 mm/s, with the path of the running
+figure, its speed, and the line of the sketch that calculates it:
+
+<figure markdown="span">
+  <iframe src="https://www.youtube-nocookie.com/embed/BLSeupSbpsg" title="TeensyStep 3: the example MiniPlanner on a CoreXY table" style="width: 100%; max-width: 760px; aspect-ratio: 16 / 9; border: 0;" allow="accelerometer; encrypted-media; gyroscope; picture-in-picture; web-share" allowfullscreen loading="lazy"></iframe>
+  <figcaption>The example on its table, in real time (<a href="https://www.youtube.com/watch?v=BLSeupSbpsg">on YouTube</a>).</figcaption>
+</figure>
 
 ```cpp
 --8<-- "advanced/MiniPlanner/MiniPlanner.ino"

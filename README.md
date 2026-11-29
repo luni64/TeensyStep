@@ -14,6 +14,11 @@ compile. The last release of version 2 is the tag
 [`v2.3.4`](https://github.com/luni64/TeensyStep/tree/v2.3.4); the sources of its web site are in the
 branch [`gh-pages`](https://github.com/luni64/TeensyStep/tree/gh-pages).
 
+[![Video: a motion planner in one sketch runs a CoreXY table at up to 600 mm/s](https://img.youtube.com/vi/BLSeupSbpsg/maxresdefault.jpg)](https://www.youtube.com/watch?v=BLSeupSbpsg)
+
+The video shows the example [`advanced/MiniPlanner`](examples/advanced/MiniPlanner), a motion planner in one
+sketch, on a CoreXY table at up to 600 mm/s.
+
 ## A first sketch
 
 ```cpp
