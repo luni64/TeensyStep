@@ -41,7 +41,7 @@ void makePoints()
     {
         float t = i * 2 * PI / 240, r = 1 - fabsf(1 - i / 120.0f);
         if (figure == 0) addPoint(sizeX * cosf(t), sizeY * sinf(t));                             // ellipse
-        if (figure == 1) addPoint(sizeX * sinf(t), sizeY * 0.6f * sinf(2 * t));                  // figure eight
+        if (figure == 1) addPoint(sizeX * sinf(2 * t), sizeY * sinf(t));                         // figure eight
         if (figure == 2) addPoint(sizeX * sinf(3 * t), sizeY * sinf(2 * t));                     // Lissajous figure
         if (figure == 3) addPoint(sizeX * sinf(2 * t) * cosf(t), sizeY * sinf(2 * t) * sinf(t)); // rose
         if (figure == 4) addPoint(sizeX * r * cosf(3 * t), sizeY * r * sinf(3 * t));             // spiral, out and in
