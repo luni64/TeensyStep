@@ -34,7 +34,7 @@ static void enableDrivers(bool on)
 void setupMachine()
 {
     Wire.begin();
-    writeExpander(0x12, 0x99); // drivers 3 and 4: off, 1/16 step
+    enableDrivers(false);      // drivers 3 and 4 off, before the pins of the expander become outputs
     writeExpander(0x13, 0x11); // register GPIOB: drivers 1 and 2 off, they are not used
     writeExpander(0x00, 0x00); // registers IODIRA and IODIRB: all pins are outputs
     writeExpander(0x01, 0x00);
