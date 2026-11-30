@@ -31,7 +31,10 @@
 //
 // The width of the pulse. An interrupt that is served late makes its step late. The end of the pulse is
 // counted from the moment the step pins were really set, so that the pulse keeps its width; the due time of
-// the next step stays where it was.
+// the next step stays where it was. The interrupt for the end of the pulse is asked for a little early (by
+// about the time the processor needs to get there) and waits for the exact moment. A pulse is never shorter
+// than set. It is longer where the calculation of the next event takes longer than the pulse (in ramps and
+// at very low speeds on the slower processors): the pulse then ends when the calculation is done.
 //
 // The setup time of DIR. Where the DIR pin of a motor changes, its step is made no earlier than the setup
 // time after the pin was written: the due time of the step is moved back if it is closer, and with it all
@@ -56,6 +59,8 @@ namespace TeensyStep
             constexpr float pauseTime     = 0.8e-6f;  // seconds; shortest time between the end of a pulse and the next step
             constexpr int32_t guard       = 8;        // counts; a compare value this close ahead of the counter may be missed
             constexpr float shortPulse    = 2.0e-6f;  // seconds; a pulse up to this width is ended in the interrupt that started it
+            constexpr float leadTime      = 1.2e-6f;  // seconds; the interrupt for the end of a pulse is asked for this much early
+            constexpr float edgeTime      = 0.3e-6f;  // seconds; from reading the counter to the edge on the pin, for both edges of a pulse (measured: 0.43 us at 84 MHz)
             constexpr int32_t maxCounts   = 57344;    // longest delay of one event, in counts (7/8 of a round)
             constexpr unsigned vectorCount = 128;     // entries of the vector table (16 of the processor and up to 112 interrupts)
 
@@ -121,6 +126,9 @@ namespace TeensyStep
                 uint8_t count          = 0;
                 int32_t minCounts      = 42;      // shortest pause between a pulse and the next step
                 int32_t pulseCounts    = 210;
+                int32_t leadCounts     = 50;      // the interrupt for the end of a pulse comes this much before the end
+                int32_t edgeCounts     = 12;      // the pulse is waited for this much shorter: the time the code around the edges takes
+                int32_t width          = 210;     // of the running pulse, counted from the due time of its step
                 int32_t dirCounts      = 210;     // setup time of DIR
                 int32_t late           = 0;       // counts by which the steps of the current event were made after their due time
                 float countsPerSecond  = 42e6f;
@@ -322,7 +330,9 @@ namespace TeensyStep
                         c.phase       = Phase::inPulse;
                         int32_t width = c.late + c.pulseCounts; // of the pulse, counted from the due time
                         if (width > maxCounts) width = maxCounts;
-                        if (pulse && !c.waitPulse) *c.ccr = (uint16_t)(c.due + width); // the end of the pulse
+                        width -= c.edgeCounts;
+                        c.width = width;
+                        if (pulse && !c.waitPulse) *c.ccr = (uint16_t)(c.due + width - c.leadCounts); // shortly before the end of the pulse
 
                         if (c.cur.arrived)
                         {
@@ -341,16 +351,19 @@ namespace TeensyStep
                             }
                             else
                             {
-                                if (!reached(c, c.due, width)) return; // wait for the end of the pulse
-                                waitFor(c, c.due, width);              // it has passed already, or nearly
-                                clearFlag(c);
+                                if (!reached(c, c.due, width - c.leadCounts)) return; // wait for the end of the pulse
+                                clearFlag(c);                                         // it has passed already, or nearly
                                 madeLateEvent = true;
                             }
                         }
                     }
 
                     // the end of the pulse (of a wait: nothing)
-                    if (!edgeDone) makeEdge(c);
+                    if (!edgeDone)
+                    {
+                        if (c.cur.stepMask != 0) waitFor(c, c.due, c.width);
+                        makeEdge(c);
+                    }
                     edgeDone = false;
                     if (c.last)
                     {
@@ -414,6 +427,7 @@ namespace TeensyStep
                         {
                             int8_t ch = channelOfTimer[t][__builtin_ctz(m) - 1];
                             Chan& c   = chans[ch];
+                            if (c.phase == Phase::inPulse && c.cur.stepMask != 0) waitFor(c, c.due, c.width);
                             makeEdge(c);
                             if (c.phase == Phase::beforeStep) c.late = c.cur.stepMask != 0 ? elapsed(c, c.due) : 0;
                             due[n++] = (uint8_t)ch;
@@ -551,6 +565,10 @@ namespace TeensyStep
             float longest      = 16384;
             c.pulseCounts      = pulse < (float)c.minCounts ? c.minCounts : pulse > longest ? (int32_t)longest : (int32_t)pulse;
             c.waitPulse        = setup.pulseWidth * 1e-6f <= shortPulse;
+            c.leadCounts       = (int32_t)(leadTime * c.countsPerSecond);
+            if (c.leadCounts > c.pulseCounts / 2) c.leadCounts = c.pulseCounts / 2;
+            c.edgeCounts       = (int32_t)(edgeTime * c.countsPerSecond);
+            if (c.edgeCounts > c.pulseCounts / 4) c.edgeCounts = c.pulseCounts / 4;
             float dirSetup     = setup.dirSetup * 1e-6f * c.countsPerSecond;
             c.dirCounts        = dirSetup > longest ? (int32_t)longest : dirSetup > 0 ? (int32_t)dirSetup + 1 : 0;
             for (unsigned i = 0; i < setup.count; i++)
