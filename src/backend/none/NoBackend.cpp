@@ -1,7 +1,7 @@
-// Placeholder for boards that have no backend (Teensy 3.0 to 3.2, LC): the library compiles and links, and every
-// move command reports noTimer.
+// Placeholder for boards that have no backend (Teensy 3.0 to 3.2, LC, other processors): the library compiles and
+// links, and every move command reports noTimer.
 
-#if defined(ARDUINO) && !defined(__IMXRT1062__) && !defined(__MK64FX512__) && !defined(__MK66FX1M0__)
+#if defined(ARDUINO) && !defined(__IMXRT1062__) && !defined(__MK64FX512__) && !defined(__MK66FX1M0__) &&     !(defined(ARDUINO_ARCH_STM32) && defined(STM32F4xx))
 
 #include "../Backend.h"
 

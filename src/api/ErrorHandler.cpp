@@ -38,7 +38,7 @@ namespace TeensyStep
         stream->flush();
         for (;;) // blink; without delay(), which does not work if the error came up in an interrupt
         {
-            digitalWriteFast(LED_BUILTIN, !digitalReadFast(LED_BUILTIN));
+            digitalWrite(LED_BUILTIN, !digitalRead(LED_BUILTIN)); // not the fast variants: they differ between the cores
             for (int i = 0; i < 50; i++) delayMicroseconds(1000);
         }
     }

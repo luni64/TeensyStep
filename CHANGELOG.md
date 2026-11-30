@@ -5,6 +5,14 @@ All notable changes to TeensyStep are documented in this file. The format follow
 [GitHub releases](https://github.com/luni64/TeensyStep/releases). The documentation is at
 [luni64.github.io/TeensyStep](https://luni64.github.io/TeensyStep/).
 
+## Unreleased
+
+**Added**
+
+- A backend for STM32F4 boards with the Arduino core of ST, in work: single motors run on a
+  Nucleo-F401RE. Groups, several motors at the same time and the measurements are not tested yet, and
+  the manual does not describe it.
+
 ## v3.0.1 - 2026-11-29
 
 **Added**
