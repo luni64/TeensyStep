@@ -58,6 +58,9 @@ namespace TeensyStep
             // Priority of the timer interrupts, see defaultInterruptPriority and setInterruptPriority().
             uint8_t interruptPriority = defaultInterruptPriority;
 
+            // Modules the sketch has excluded, see excludeTimers(): bit m is FTMm.
+            uint32_t excludedModules = 0;
+
             struct Ftm // the registers of a FlexTimer module that are used here
             {
                 volatile uint32_t SC, CNT, MOD;
@@ -453,6 +456,7 @@ namespace TeensyStep
             {
                 if (ownerOfTimer[t] >= 0) return false;
                 const Timer& timer = timers[t];
+                if ((excludedModules >> timer.module) & 1) return false;
                 if (!moduleUsable(timer.module)) return false;
 
                 bool own = false;
@@ -638,6 +642,11 @@ namespace TeensyStep
             interruptPriority = priority;
             for (unsigned m = 0; m < 4; m++) // the timers the library uses now; the others get it when they are taken
                 if (_VectorsRam[moduleIrq[m] + 16] == moduleIsr[m]) NVIC_SET_PRIORITY(moduleIrq[m], priority);
+        }
+
+        void excludeTimers(uint32_t modules)
+        {
+            excludedModules = modules;
         }
 
         uint32_t teensy3::interruptsWithoutWork()

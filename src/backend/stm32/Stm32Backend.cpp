@@ -6,7 +6,8 @@
 // is taken whole when a move needs it and given back when its last move has ended: its clock is switched on,
 // its counter runs free, and each of its four compare channels times one channel of the library, without a
 // pin. A timer whose clock is switched on already belongs to something else (PWM, tone(), Servo, a
-// HardwareTimer of the sketch) and is left alone.
+// HardwareTimer of the sketch) and is left alone, and so are the timers the sketch has excluded
+// (advanced::excludeTimers()).
 //
 // The interrupts. The core defines the interrupt handlers of all timers itself, and its handlers cost about
 // 2 us per call. The backend therefore copies the vector table of the processor to RAM once (512 bytes) and
@@ -67,6 +68,9 @@ namespace TeensyStep
             // Priority of the timer interrupts, see defaultInterruptPriority and setInterruptPriority().
             uint8_t interruptPriority = defaultInterruptPriority;
 
+            // Timers the sketch has excluded, see excludeTimers(): bit n is TIMn.
+            uint32_t excludedTimers = 0;
+
             // The timers, in the order in which they are taken.
             struct Timer
             {
@@ -75,25 +79,26 @@ namespace TeensyStep
                 volatile uint32_t* clockEnable; // the register with its clock switch
                 uint32_t clockBit;
                 bool apb2;                     // it is clocked from the second peripheral bus
+                uint8_t number;                // the n of TIMn
             };
             const Timer timers[] = {
 #if defined(TIM5)
-                {TIM5, TIM5_IRQn, &RCC->APB1ENR, RCC_APB1ENR_TIM5EN, false},
+                {TIM5, TIM5_IRQn, &RCC->APB1ENR, RCC_APB1ENR_TIM5EN, false, 5},
 #endif
 #if defined(TIM4)
-                {TIM4, TIM4_IRQn, &RCC->APB1ENR, RCC_APB1ENR_TIM4EN, false},
+                {TIM4, TIM4_IRQn, &RCC->APB1ENR, RCC_APB1ENR_TIM4EN, false, 4},
 #endif
 #if defined(TIM3)
-                {TIM3, TIM3_IRQn, &RCC->APB1ENR, RCC_APB1ENR_TIM3EN, false},
+                {TIM3, TIM3_IRQn, &RCC->APB1ENR, RCC_APB1ENR_TIM3EN, false, 3},
 #endif
 #if defined(TIM2)
-                {TIM2, TIM2_IRQn, &RCC->APB1ENR, RCC_APB1ENR_TIM2EN, false},
+                {TIM2, TIM2_IRQn, &RCC->APB1ENR, RCC_APB1ENR_TIM2EN, false, 2},
 #endif
 #if defined(TIM1)
-                {TIM1, TIM1_CC_IRQn, &RCC->APB2ENR, RCC_APB2ENR_TIM1EN, true},
+                {TIM1, TIM1_CC_IRQn, &RCC->APB2ENR, RCC_APB2ENR_TIM1EN, true, 1},
 #endif
 #if defined(TIM8)
-                {TIM8, TIM8_CC_IRQn, &RCC->APB2ENR, RCC_APB2ENR_TIM8EN, true},
+                {TIM8, TIM8_CC_IRQn, &RCC->APB2ENR, RCC_APB2ENR_TIM8EN, true, 8},
 #endif
             };
             constexpr unsigned timerCount = sizeof(timers) / sizeof(timers[0]);
@@ -533,9 +538,9 @@ namespace TeensyStep
             lock();
             int found = -1; // a timer the library holds and that has a compare channel left ...
             for (unsigned t = 0; t < timerCount && found < 0; t++)
-                if (takenOfTimer[t] != 0 && takenOfTimer[t] != 0x0F) found = (int)t;
+                if (takenOfTimer[t] != 0 && takenOfTimer[t] != 0x0F && !((excludedTimers >> timers[t].number) & 1)) found = (int)t;
             for (unsigned t = 0; t < timerCount && found < 0; t++) // ... or the first one that nothing else uses
-                if (takenOfTimer[t] == 0 && (*timers[t].clockEnable & timers[t].clockBit) == 0)
+                if (takenOfTimer[t] == 0 && (*timers[t].clockEnable & timers[t].clockBit) == 0 && !((excludedTimers >> timers[t].number) & 1))
                 {
                     takeTimer(t);
                     found = (int)t;
@@ -689,6 +694,18 @@ namespace TeensyStep
             interruptPriority = priority;
             for (unsigned t = 0; t < timerCount; t++) // the timers the library holds now; the others get it when they are taken
                 if (takenOfTimer[t] != 0) NVIC_SetPriority(timers[t].irq, priority >> 4);
+        }
+
+        void excludeTimers(uint32_t modules)
+        {
+            excludedTimers = modules;
+        }
+
+        uint32_t stm32::timerBit(const void* timer)
+        {
+            for (const Timer& t : timers)
+                if (t.tim == timer) return 1u << t.number;
+            return 0;
         }
 
         uint32_t stm32::interruptsWithoutWork()

@@ -9,6 +9,9 @@ All notable changes to TeensyStep are documented in this file. The format follow
 
 **Added**
 
+- `advanced::excludeTimers()` names timer modules the library must not use, for sketches in which another
+  library or the sketch itself needs them: `advanced::excludeTimers({advanced::Timer::TMR2})`. Manual:
+  "Timers and interrupts", section "Excluding timers".
 - A backend for STM32F4 boards with the Arduino core of ST, in work: single motors and groups run on a
   Nucleo-F401RE, up to 16 at the same time. The step rates it reaches are not measured yet, and
   the manual does not describe it.

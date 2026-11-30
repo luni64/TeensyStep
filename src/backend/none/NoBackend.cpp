@@ -19,6 +19,7 @@ namespace TeensyStep
         void unlock() {}
         void idle() {}
         void setInterruptPriority(uint8_t) {}
+        void excludeTimers(uint32_t) {}
     }
 }
 

@@ -40,6 +40,7 @@ namespace TeensyStep
     ///     unlock()
     ///     idle()       called repeatedly while a blocking command waits
     ///     setInterruptPriority()  priority of the interrupts in which the steps are made
+    ///     excludeTimers()         timers the backend must not take
     ///
     /// Functions the library provides, called by the backend:
     ///
@@ -132,6 +133,12 @@ namespace TeensyStep
         /// Takes effect at once, also for moves that are under way. No effect on a backend without
         /// interrupts of its own.
         void setInterruptPriority(uint8_t priority);
+
+        /// @brief Names timer modules that open() must not take, as bits: bit n is the module with the number
+        /// n in the names of the processor (TMR1 to TMR4 on Teensy 4, FTM0 to FTM3 on Teensy 3.5 / 3.6, TIM1
+        /// to TIM8 on STM32). Replaces what was given before; 0 excludes nothing. A channel that is open
+        /// keeps its timer. No effect on a backend without timers of its own.
+        void excludeTimers(uint32_t modules);
 
         //----------------------------------------------------------------------------------------------------
         // provided by the library, called by the backend (from its interrupt)

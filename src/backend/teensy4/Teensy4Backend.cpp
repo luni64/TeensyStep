@@ -46,6 +46,9 @@ namespace TeensyStep
             // Priority of the timer interrupts, see defaultInterruptPriority and setInterruptPriority().
             uint8_t interruptPriority = defaultInterruptPriority;
 
+            // Modules the sketch has excluded, see excludeTimers(): bit m is modules[m].
+            uint32_t excludedModules = 0;
+
             // The 16 timer channels, in the order in which they are taken:
             //   1. channels that cannot make PWM on a pin of the board;
             //   2. channels whose PWM pin belongs to a motor of the move (nothing else can need that timer);
@@ -353,6 +356,7 @@ namespace TeensyStep
             {
                 if (ownerOfTimer[t] >= 0) return false;
                 const Timer& timer = timers[t];
+                if ((excludedModules >> timer.module) & 1) return false;
 
                 // the interrupt of the module belongs to another library
                 void (*vector)() = _VectorsRam[moduleIrq[timer.module] + 16];
@@ -553,6 +557,11 @@ namespace TeensyStep
             interruptPriority = priority;
             for (unsigned m = 0; m < 4; m++) // the timers the library uses now; the others get it when they are taken
                 if (_VectorsRam[moduleIrq[m] + 16] == moduleIsr[m]) NVIC_SET_PRIORITY(moduleIrq[m], priority);
+        }
+
+        void excludeTimers(uint32_t modules)
+        {
+            excludedModules = modules >> 1; // bit 1 is TMR1, which is modules[0]
         }
 
         uint32_t teensy4::interruptsWithoutWork()

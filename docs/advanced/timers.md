@@ -68,7 +68,34 @@ interrupt of a module belongs to another library, the library does not use that 
 sketch. Timers of TeensyTimerTool that are not QuadTimers (PIT, GPT, TCK) never get in the way. If
 TeensyTimerTool uses a QuadTimer module (`TMR1` to `TMR4`), start its timers **before** the first move: the
 library then leaves that module alone and uses the other three. In the opposite order TeensyTimerTool
-replaces the interrupt of a module that motors are using.
+replaces the interrupt of a module that motors are using. Where the order cannot be kept, exclude the
+module, as described in the next section.
+
+## Excluding timers
+
+The checks above find a timer that is in use at the moment a move starts. They cannot know about a timer
+that another part of the sketch will take later. For that case the sketch names the timer modules the
+library must not use. The function belongs to the advanced API:
+
+```cpp
+#include "TeensyStepAdvanced.h"
+using namespace TeensyStep;
+
+void setup()
+{
+    advanced::excludeTimers({advanced::Timer::TMR1, advanced::Timer::TMR2});   // these two stay free for the sketch
+}
+```
+
+The names are `advanced::Timer::TMR1` to `TMR4` on Teensy 4.x and `advanced::Timer::FTM0` to `FTM3` on
+Teensy 3.5 and 3.6. A module is excluded with all its channels.
+
+- The list replaces the list given before. An empty list, `advanced::excludeTimers({})`, excludes nothing.
+- The list counts for moves that start after the call. A motor that is moving keeps its timer until its
+  move has ended.
+- Every excluded module reduces the number of moves that can run at the same time: by four on Teensy 4.x,
+  by eight (FTM0, FTM3) or two (FTM1, FTM2) on Teensy 3.5 and 3.6. A move that finds no timer returns
+  `noTimer`.
 
 ## Interrupts
 
