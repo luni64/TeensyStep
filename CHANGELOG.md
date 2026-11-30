@@ -9,8 +9,8 @@ All notable changes to TeensyStep are documented in this file. The format follow
 
 **Added**
 
-- A backend for STM32F4 boards with the Arduino core of ST, in work: single motors run on a
-  Nucleo-F401RE. Groups, several motors at the same time and the measurements are not tested yet, and
+- A backend for STM32F4 boards with the Arduino core of ST, in work: single motors and groups run on a
+  Nucleo-F401RE, up to 16 at the same time. The step rates it reaches are not measured yet, and
   the manual does not describe it.
 
 ## v3.0.1 - 2026-11-29
